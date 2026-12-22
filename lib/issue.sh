@@ -27,9 +27,9 @@ Run: $url
 Logs are in the run artifacts. The run tag is $run_id."
   existing="$(GH_TOKEN="$E2E_ISSUE_TOKEN" gh issue list --repo "$E2E_ISSUE_REPO" --state open \
     --search "\"$title\" in:title" --json number,title)" || {
-    echo "kube-e2e: cannot list issues" >&2
-    return 1
-  }
+      echo "kube-e2e: cannot list issues" >&2
+      return 1
+    }
   existing="$(jq -r --arg t "$title" '[.[] | select(.title == $t)][0].number // empty' <<<"$existing")"
   if [ -n "$existing" ]; then
     printf '%s\n' "$body" | GH_TOKEN="$E2E_ISSUE_TOKEN" gh issue comment "$existing" --repo "$E2E_ISSUE_REPO" --body-file - >/dev/null || return 1
